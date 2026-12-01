@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "../components/navbar";
+import { supabase } from "../lib/supabase";
+
 import Earth from "../assets/earth.png";
 import Health from "../assets/health.png";
 import Science from "../assets/science.png";
@@ -11,154 +14,97 @@ import LikeOutline from "../assets/like1.svg";
 import LikeFill from "../assets/like2.svg";
 import SaveOutline from "../assets/save1.svg";
 import SaveFill from "../assets/save2.svg";
-import ScrollIcon from "../components/scroll"
+import ScrollIcon from "../components/scroll";
 
-const segmentImages: { [key: string]: string } = {
+interface BiteItem {
+  id: number;
+  segment: string;
+  title: string;
+  content: string;
+  author_username: string;
+  likesCount: number;
+  savesCount: number;
+  userHasLiked: boolean;
+  userHasSaved: boolean;
+}
+
+const segmentImages: Record<string, string> = {
   "Earth & Environment": Earth,
   "Lifestyle & Health": Health,
-  "Science & Technology": Science, 
+  "Science & Technology": Science,
   "History & Culture": History,
   "Pop Culture & Entertainment": PopCulture,
 };
 
-const dummyCards = [
-  {
-    id: 1,
-    segment: "Earth & Environment",
-    segmentColor: "bg-[var(--earth)]",
-    number: "#204",
-    title: "Shrimp's heart is located inside their head",
-    content: [
-      "The answer, of course, comes down to biology: which means that Shrimp School is back in session! According to Telangana Today, shrimp have their hearts – along with other vital organs such as their stomach and ventral nerve cord – inside of their heads due to the safety this part of the body provides over the tail-end.",
-      "If you’ve ever prepared head-on shrimp, then you’ll know that the head and thorax are the thickest and hardest parts of the body. This section, known as the cephalic portion, is covered with a thick protective substance, known as an exoskeleton. This exoskeleton guards the shrimp’s internal organs against harm, as damage to any of them could be fatal.",
-    ],
-    author: "@rabbitwabwc",
-    likes: 542,
-    bookmarks: 40,
-  },
-  {
-    id: 2,
-    segment: "Lifestyle & Health",
-    segmentColor: "bg-[var(--health)]",
-    number: "#205",
-    title: "Tomato is a fruits, not a vegetables",
-    content: [
-      "Venus takes 243 Earth days to rotate on its axis once, which is the slowest rotation of any planet in the Solar System. However, it only takes about 225 Earth days to complete one orbit around the Sun.",
-      "This bizarre phenomenon means that a full day-night cycle on Venus lasts longer than its entire trip around the Sun!",
-    ],
-    author: "@stargazer",
-    likes: 890,
-    bookmarks: 124,
-  },
-  {
-    id: 3,
-    segment: "Science & Technology",
-    segmentColor: "bg-[var(--science)]",
-    number: "#206",
-    title: "The first computer mouse was made of wood",
-    content: [
-      "Invented by Douglas Engelbart in 1964, the very first computer prototype mouse was carved out of a block of wood with two metal wheels on the bottom.",
-      "It was bulky, difficult to maneuver compared to modern optical mice, but it revolutionized how humans interact with computers forever.",
-    ],
-    author: "@techgeek",
-    likes: 412,
-    bookmarks: 55,
-  },
-  {
-    id: 4,
-    segment: "History & Culture",
-    segmentColor: "bg-[var(--history)]",
-    number: "#207",
-    title: "Cleopatra lived closer to the iPhone than the Pyramids",
-    content: [
-      "Ancient Egyptian pyramids were already ancient history by the time Cleopatra ruled Egypt. The Great Pyramid of Giza was built around 2500 BCE.",
-      "Cleopatra lived around 30 BCE, which is closer to the modern era and the invention of smartphones than to the construction of the pyramids.",
-    ],
-    author: "@historybuff",
-    likes: 1250,
-    bookmarks: 310,
-  },
-  {
-    id: 5,
-    segment: "Pop Culture & Entertainment",
-    segmentColor: "bg-[var(--pop)]",
-    number: "#208",
-    title: "Octopuses have three hearts and blue blood",
-    content: [
-      "Two of their hearts pump blood exclusively to the gills, while the third pumps it to the rest of the body. When an octopus swims, the heart that pumps to the body actually stops beating!",
-      "Because of this, octopuses much prefer crawling over swimming, as swimming exhausts them very quickly.",
-    ],
-    author: "@zoolover",
-    likes: 673,
-    bookmarks: 88,
-  },
-];
+const segmentColors: Record<string, string> = {
+  "Earth & Environment": "bg-[var(--earth)]",
+  "Lifestyle & Health": "bg-[var(--health)]",
+  "Science & Technology": "bg-[var(--science)]",
+  "History & Culture": "bg-[var(--history)]",
+  "Pop Culture & Entertainment": "bg-[var(--pop)]",
+};
 
-function DiscoverCard({ card }: { card: (typeof dummyCards)[0] }) {
+function DiscoverCard({ card, currentUserId }: { card: BiteItem; currentUserId: string | null }) {
+  const navigate = useNavigate();
   const [isExpanded, setIsExpanded] = useState(false);
-  const [isLiked, setIsLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(card.likes);
-  const [isSaved, setIsSaved] = useState(false);
-  const [savedCount, setSavedCount] = useState(card.bookmarks);
+  const [isLiked, setIsLiked] = useState(card.userHasLiked);
+  const [likesCount, setLikesCount] = useState(card.likesCount);
+  const [isSaved, setIsSaved] = useState(card.userHasSaved);
+  const [savedCount, setSavedCount] = useState(card.savesCount);
 
-  const handleLikeClick = () => {
+  const handleLikeClick = async () => {
+    if (!currentUserId) return;
     if (isLiked) {
       setIsLiked(false);
-      setLikesCount(likesCount - 1);
+      setLikesCount((prev) => prev - 1);
+      await supabase.from("bite_likes").delete().match({ bite_id: card.id, user_id: currentUserId });
     } else {
       setIsLiked(true);
-      setLikesCount(likesCount + 1);
+      setLikesCount((prev) => prev + 1);
+      await supabase.from("bite_likes").insert([{ bite_id: card.id, user_id: currentUserId }]);
     }
   };
 
-  const handleSaveClick = () => {
+  const handleSaveClick = async () => {
+    if (!currentUserId) return;
     if (isSaved) {
       setIsSaved(false);
-      setSavedCount(savedCount - 1);
+      setSavedCount((prev) => prev - 1);
+      await supabase.from("bite_saves").delete().match({ bite_id: card.id, user_id: currentUserId });
     } else {
       setIsSaved(true);
-      setSavedCount(savedCount + 1);
+      setSavedCount((prev) => prev + 1);
+      await supabase.from("bite_saves").insert([{ bite_id: card.id, user_id: currentUserId }]);
     }
   };
 
   const cardImage = segmentImages[card.segment] || Earth;
+  const bgColor = segmentColors[card.segment] || "bg-[var(--earth)]";
 
   return (
-    <div
-      className={`${card.segmentColor} p-6 mx-[0px] border-2 border-fyiBlack `}
-    >
+    <div className={`${bgColor} p-6 border-2 border-fyiBlack`}>
       <div className="bg-white p-6 flex flex-col gap-4 border-2 border-fyiBlack">
         <div className="grid grid-cols-12 gap-6 items-start">
           <div className="col-span-5 bg-[#EAEAEA] border-2 border-fyiBlack aspect-[3/2] flex items-center justify-center overflow-hidden">
-            <img
-              src={cardImage}
-              alt={card.segment}
-              className="w-full h-full object-cover"
-            />
+            <img src={cardImage} alt={card.segment} className="w-full h-full object-cover" />
           </div>
 
           <div className="col-span-7 flex flex-col gap-4">
             <div className="flex justify-between items-center">
-              <p className="font-space font-semibold text-sm text-fyiBlack/70">
-                {card.segment}
-              </p>
-              <p className="font-space font-bold text-sm text-fyiBlack">
-                {card.number}
-              </p>
+              <p className="font-space font-semibold text-sm text-fyiBlack/70">{card.segment}</p>
+              <p className="font-space font-bold text-sm text-fyiBlack">#{card.id}</p>
             </div>
 
             <h2 className="font-space font-bold text-3xl lg:text-4xl text-fyiBlack leading-tight">
               {card.title}
             </h2>
 
-            <div>
-              <button
-                onClick={() => setIsExpanded(!isExpanded)}
-                className="font-space font-bold text-sm text-fyiBlack underline text-left cursor-pointer w-fit hover:text-fyiRed"
-              >
-                {isExpanded ? "Show less..." : "Show more..."}
-              </button>
-            </div>
+            <button
+              onClick={() => setIsExpanded(!isExpanded)}
+              className="font-space font-bold text-sm text-fyiBlack underline text-left cursor-pointer w-fit hover:text-fyiRed"
+            >
+              {isExpanded ? "Show less..." : "Show more..."}
+            </button>
           </div>
         </div>
 
@@ -171,53 +117,38 @@ function DiscoverCard({ card }: { card: (typeof dummyCards)[0] }) {
               transition={{ duration: 0.3, ease: "easeInOut" }}
               className="overflow-hidden"
             >
-              <div className="font-sans text-sm text-fyiBlack/90 flex flex-col gap-3 leading-relaxed pt-2 pb-2 border-t-2 border-dashed border-fyiBlack/20">
-                {card.content.map((paragraph, index) => (
-                  <p key={index}>{paragraph}</p>
-                ))}
+              <div className="font-sans text-sm text-fyiBlack/90 flex flex-col gap-3 leading-relaxed pt-2 pb-2 border-t-2 border-dashed border-fyiBlack/20 whitespace-pre-line">
+                <p>{card.content}</p>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
-        <div className="grid grid-cols-12 sm:flex-row items-center gap-[20px] pt-4 border-t-2 border-fyiBlack">
+        <div className="grid grid-cols-12 items-center gap-[20px] pt-4 border-t-2 border-fyiBlack">
           <div className="col-span-5">
-            <button className="bg-fyiYellow px-6 col-span-3 py-2.5 text-center flex justify-center items-center font-space font-bold text-fyiRed text-lg border-2 border-fyiBlack shadow-[4px_4px_0px_0px_color-mix(in_srgb,var(--black)_80%,transparent)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all w-full sm:w-auto cursor-pointer">
+            <button
+              onClick={() => navigate(`/forum?biteId=${card.id}`)}
+              className="bg-fyiYellow px-6 py-2.5 text-center flex justify-center items-center font-space font-bold text-fyiRed text-lg border-2 border-fyiBlack shadow-[4px_4px_0px_0px_color-mix(in_srgb,var(--black)_80%,transparent)] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all w-full sm:w-auto cursor-pointer"
+            >
               Join Forum
             </button>
           </div>
-          <div className="col-span-7 ">
-            <div className="flex justify-between items-center gap-6 w-full sm:w-auto">
+          <div className="col-span-7">
+            <div className="flex justify-between items-center gap-6 w-full">
               <div className="flex items-center gap-2">
-                <img src={ProfilePic} alt="" className="h-[52px] w-auto border-2 border-fyiBlack " />
-                <span className="font-space font-bold text-sm text-fyiBlack">
-                  {card.author}
-                </span>
+                <img src={ProfilePic} alt="" className="h-[52px] w-auto border-2 border-fyiBlack" />
+                <span className="font-space font-bold text-sm text-fyiBlack">{card.author_username}</span>
               </div>
 
               <div className="flex items-center gap-4 font-space font-bold text-sm text-fyiBlack">
-                <button
-                  onClick={handleLikeClick}
-                  className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity select-none"
-                >
+                <button onClick={handleLikeClick} className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 select-none">
                   <span>{likesCount}</span>
-                  <img
-                    src={isLiked ? LikeFill : LikeOutline}
-                    alt="Like"
-                    className="w-5 h-5 object-contain"
-                  />
+                  <img src={isLiked ? LikeFill : LikeOutline} alt="Like" className="w-5 h-5 object-contain" />
                 </button>
 
-                <button
-                  onClick={handleSaveClick}
-                  className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 transition-opacity select-none"
-                >
+                <button onClick={handleSaveClick} className="flex items-center gap-1.5 cursor-pointer hover:opacity-80 select-none">
                   <span>{savedCount}</span>
-                  <img
-                    src={isSaved ? SaveFill : SaveOutline}
-                    alt="Save"
-                    className="w-5 h-5 object-contain"
-                  />
+                  <img src={isSaved ? SaveFill : SaveOutline} alt="Save" className="w-5 h-5 object-contain" />
                 </button>
               </div>
             </div>
@@ -229,21 +160,52 @@ function DiscoverCard({ card }: { card: (typeof dummyCards)[0] }) {
 }
 
 export default function Discover() {
+  const [cards, setCards] = useState<BiteItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const currentUserId = localStorage.getItem("userId");
+
+  useEffect(() => {
+    const fetchBites = async () => {
+      const { data: bitesData } = await supabase
+        .from("bites")
+        .select("*, bite_likes(user_id), bite_saves(user_id)")
+        .order("created_at", { ascending: false });
+
+      if (bitesData) {
+        const formatted: BiteItem[] = bitesData.map((b) => ({
+          id: b.id,
+          segment: b.segment,
+          title: b.title,
+          content: b.content,
+          author_username: b.author_username,
+          likesCount: b.bite_likes?.length || 0,
+          savesCount: b.bite_saves?.length || 0,
+          userHasLiked: b.bite_likes?.some((l: { user_id: string }) => l.user_id === currentUserId) || false,
+          userHasSaved: b.bite_saves?.some((s: { user_id: string }) => s.user_id === currentUserId) || false,
+        }));
+        setCards(formatted);
+      }
+      setLoading(false);
+    };
+
+    fetchBites();
+  }, [currentUserId]);
+
   return (
-    <>
-      <section className="relative min-h-screen w-full bg-grid-pattern flex flex-col justify-between overflow-x-hidden">
-        <Navbar />
-
-        <div className="flex-1 flex justify-center px-6 sm:px-[96px] pt-[9rem] pb-[4rem]">
-          <div className="flex flex-col gap-8">
-            {dummyCards.map((card) => (
-              <DiscoverCard key={card.id} card={card} />
-            ))}
-          </div>
+    <section className="relative min-h-screen w-full bg-grid-pattern flex flex-col justify-between overflow-x-hidden">
+      <Navbar />
+      <div className="flex-1 flex justify-center px-6 sm:px-[96px] pt-[9rem] pb-[4rem]">
+        <div className="flex flex-col gap-8 w-full max-w-5xl">
+          {loading ? (
+            <p className="font-space font-bold text-center text-xl">Memuat Bites...</p>
+          ) : cards.length === 0 ? (
+            <p className="font-space font-bold text-center text-xl">Belum ada Bite. Yuk buat di halaman Write!</p>
+          ) : (
+            cards.map((card) => <DiscoverCard key={card.id} card={card} currentUserId={currentUserId} />)
+          )}
         </div>
-
-        <ScrollIcon />
-      </section>
-    </>
+      </div>
+      <ScrollIcon />
+    </section>
   );
 }
