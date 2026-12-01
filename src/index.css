@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --black: #141312;
+  --white: #fff7e4;
+  --red: #ff5a47;
+  --yellow: #ffc567;
+  --blue: #83e9f4;
+  --green: #62b96f;
+  --pop: #ff9142;
+  --science: #83e9f4;
+  --history: #fab340;
+  --health: #ff5a47;
+  --earth: #62b96f;
+}
+
+@layer utilities {
+  .bg-grid-pattern {
+    background-color: var(--white); /* Menggunakan variabel #FFF7E4 kamu */
+    background-image:
+      linear-gradient(to right, rgba(20, 19, 18, 0.05) 1px, transparent 1.5px),
+      linear-gradient(to bottom, rgba(20, 19, 18, 0.05) 1px, transparent 1.5px);
+    background-size: 60px 60px;
+  }
+  .bg-grid-pattern-red {
+    background-color: var(--red); 
+    background-image:
+      linear-gradient(to right, rgba(20, 19, 18, 0.05) 1px, transparent 1.5px),
+      linear-gradient(to bottom, rgba(20, 19, 18, 0.05) 1px, transparent 1.5px);
+    background-size: 60px 60px;
+  }
+  .bg-grid-pattern-green {
+    background-color: var(--green); 
+    background-image:
+      linear-gradient(to right, rgba(20, 19, 18, 0.05) 1px, transparent 1.5px),
+      linear-gradient(to bottom, rgba(20, 19, 18, 0.05) 1px, transparent 1.5px);
+    background-size: 60px 60px;
+  }
+}
+
+html,
+body,
+button,
+a {
+  cursor: auto;
+}
+
+button,
+a {
+  cursor: pointer;
+}
+
+::-webkit-scrollbar {
+  width: 14px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--white);
+  border: 2px solid var(--black);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--yellow);
+  border: 2px solid var(--black);
+  /* border-right: none; */
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #ffb745;
+}
