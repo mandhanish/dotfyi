@@ -1,6 +1,7 @@
-import React, { useRef } from 'react';
-import { motion, useScroll, useTransform, type Variants } from 'framer-motion';
-import MokiImg from '../assets/moki2.png';
+import React, { useRef } from "react";
+import { motion, useScroll, useTransform, type Variants } from "framer-motion";
+import MokiWebm from "../assets/FYI_4.webm";
+// import MokiMov from "../assets/FYI_2.mov";
 
 const textFadeUp: Variants = {
   hidden: { opacity: 0, y: 32 },
@@ -20,7 +21,7 @@ export const Wedo: React.FC = () => {
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start end', 'center center'],
+    offset: ["start end", "center center"],
   });
 
   const rotateX = useTransform(scrollYProgress, [0, 1], [24, 0]);
@@ -50,35 +51,28 @@ export const Wedo: React.FC = () => {
 
       <div className="flex-1 flex items-center justify-center px-[96px] my-8">
         <div className="flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-16 max-w-6xl w-full">
-          
           <div className="relative flex-shrink-0 flex items-center justify-center [perspective:1200px]">
             <motion.div
               style={{
                 rotateX,
                 scale,
                 y,
-                transformOrigin: 'bottom center',
-                transformStyle: 'preserve-3d',
+                transformOrigin: "bottom center",
+                transformStyle: "preserve-3d",
               }}
               className="relative flex items-center justify-center"
             >
               <div className="w-[260px] h-[260px] sm:w-[320px] sm:h-[320px] md:w-[360px] md:h-[360px] bg-fyiYellow border-2 border-fyiBlack" />
 
-              <motion.img
-                src={MokiImg}
-                alt="FYI Mascot"
-                animate={{
-                  scaleY: [1, 1.04, 1],
-                  scaleX: [1, 0.98, 1],
-                  y: [0, -12, 0],
-                }}
-                transition={{
-                  duration: 3,
-                  repeat: Infinity,
-                  ease: "easeInOut",
-                }}
+              <motion.video
+                autoPlay
+                loop
+                muted
+                playsInline
                 className="absolute w-[340px] sm:w-[420px] md:w-[480px] max-w-none bottom-0 -right-6 md:-right-10 drop-shadow-md pointer-events-none origin-bottom"
-              />
+              >
+                <source src={MokiWebm} type="video/webm" />
+              </motion.video>
 
               <motion.div
                 style={{ opacity: shadowOpacity }}
@@ -108,8 +102,9 @@ export const Wedo: React.FC = () => {
                 variants={textFadeUp}
               >
                 .FYI (Feed Your Intellect) is your daily destination for
-                bite-sized knowledge, unexpected trivia, and curious perspectives.
-                We believe learning should be fun, quick, and community-driven.
+                bite-sized knowledge, unexpected trivia, and curious
+                perspectives. We believe learning should be fun, quick, and
+                community-driven.
               </motion.p>
               <motion.p
                 custom={0.4}
@@ -125,7 +120,6 @@ export const Wedo: React.FC = () => {
               </motion.p>
             </div>
           </div>
-
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../lib/supabase";
 
@@ -8,7 +8,12 @@ import Science from "../assets/science.png";
 import History from "../assets/history.png";
 import PopCulture from "../assets/popculture.png";
 
-interface BiteCardItem {
+interface SegmentCardProps {
+  selectedCategory: string;
+  searchQuery: string;
+}
+
+interface BiteRow {
   id: number;
   segment: string;
   title: string;
@@ -32,78 +37,107 @@ const segmentColors: Record<string, string> = {
   "Pop Culture & Entertainment": "bg-[var(--pop)]",
 };
 
-interface SegmentCardProps {
-  selectedCategory: string;
-  searchQuery: string;
-}
-
-export default function SegmentCard({ selectedCategory, searchQuery }: SegmentCardProps) {
+export default function SegmentCard({
+  selectedCategory,
+  searchQuery,
+}: SegmentCardProps) {
   const navigate = useNavigate();
-  const [bites, setBites] = useState<BiteCardItem[]>([]);
+  const [items, setItems] = useState<BiteRow[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchBites = async () => {
-      const { data } = await supabase
+      setLoading(true);
+      const { data, error } = await supabase
         .from("bites")
         .select("id, segment, title, content, author_username")
         .order("created_at", { ascending: false });
-      if (data) setBites(data);
+
+      if (!error && data) {
+        setItems(data);
+      }
       setLoading(false);
     };
+
     fetchBites();
   }, []);
 
-  const filteredBites = bites.filter((bite) => {
-    const matchCategory = selectedCategory === "All" || bite.segment === selectedCategory;
-    const matchSearch =
-      bite.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      bite.content.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchCategory && matchSearch;
-  });
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      const matchesCategory =
+        selectedCategory === "All" || item.segment === selectedCategory;
+      const matchesQuery =
+        !q ||
+        item.title.toLowerCase().includes(q) ||
+        item.content.toLowerCase().includes(q) ||
+        item.segment.toLowerCase().includes(q) ||
+        (item.author_username || "").toLowerCase().includes(q);
+      return matchesCategory && matchesQuery;
+    });
+  }, [items, selectedCategory, searchQuery]);
 
   if (loading) {
-    return <p className="font-space font-bold text-lg">Memuat kategori...</p>;
+    return (
+      <p className="font-space font-bold text-center text-sm sm:text-lg py-10">
+        Memuat Bites...
+      </p>
+    );
   }
 
-  if (filteredBites.length === 0) {
-    return <p className="font-space font-bold text-lg">Tidak ada Bite yang cocok dengan pencarian/kategori ini.</p>;
+  if (filteredItems.length === 0) {
+    return (
+      <p className="font-space font-bold text-center text-sm sm:text-lg py-10">
+        Tidak ada Bite yang cocok.
+      </p>
+    );
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {filteredBites.map((bite) => {
-        const bgColor = segmentColors[bite.segment] || "bg-[var(--earth)]";
-        const imgSrc = segmentImages[bite.segment] || Earth;
+    <div className="grid grid-cols-2 min-[360px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
+      {filteredItems.map((item) => {
+        const bgColorClass = segmentColors[item.segment] || "bg-[var(--earth)]";
+        const imgSrc = segmentImages[item.segment] || Earth;
 
         return (
-          <div
-            key={bite.id}
-            className={`${bgColor} p-4 border-2 border-fyiBlack shadow-[4px_4px_0px_#000000] flex flex-col justify-between`}
+          <article
+            key={item.id}
+            role="button"
+            tabIndex={0}
+            onClick={() => navigate(`/bite/${item.id}`)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                navigate(`/bite/${item.id}`);
+              }
+            }}
+            className={`${bgColorClass} p-1.5 sm:p-2.5 lg:p-3 border-2 border-fyiBlack flex flex-col min-w-0 cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:shadow-[4px_4px_0px_#000000] active:translate-y-0 active:shadow-none`}
           >
-            <div className="bg-white p-4 border-2 border-fyiBlack flex flex-col gap-3 h-full justify-between">
-              <div>
-                <div className="aspect-[3/2] border-2 border-fyiBlack overflow-hidden mb-3">
-                  <img src={imgSrc} alt={bite.segment} className="w-full h-full object-cover" />
-                </div>
-                <span className="font-space font-bold text-xs text-fyiBlack/70">{bite.segment}</span>
-                <h3 className="font-space font-extrabold text-xl text-fyiBlack mt-1 line-clamp-2">
-                  {bite.title}
-                </h3>
-                <p className="font-sans text-xs text-fyiBlack/80 mt-2 line-clamp-3">{bite.content}</p>
+            <div className="bg-white border-2 border-fyiBlack p-2 sm:p-3 lg:p-3.5 flex-1 flex flex-col min-w-0">
+              <div className="flex items-center justify-between gap-1 mb-1.5 sm:mb-2">
+                <span className="font-space font-medium text-[8px] sm:text-[11px] text-fyiBlack/80 truncate">
+                  {item.segment}
+                </span>
+                <span className="font-space font-bold text-[8px] sm:text-[11px] text-fyiBlack shrink-0">
+                  #{item.id}
+                </span>
               </div>
 
-              <div className="pt-3 mt-3 border-t-2 border-fyiBlack flex justify-between items-center">
-                <span className="font-space font-bold text-xs text-fyiBlack">{bite.author_username}</span>
-                <button
-                  onClick={() => navigate(`/forum?biteId=${bite.id}`)}
-                  className="bg-fyiYellow px-3 py-1.5 font-space font-bold text-xs text-fyiRed border-2 border-fyiBlack shadow-[2px_2px_0px_#000000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
-                >
-                  Join Forum
-                </button>
+              <div
+                className={`${bgColorClass} border-2 border-fyiBlack aspect-[4/3] overflow-hidden mb-2 sm:mb-3`}
+              >
+                <img
+                  src={imgSrc}
+                  alt={item.segment}
+                  className="w-full h-full object-cover"
+                />
               </div>
+
+              <h3 className="font-space font-bold text-xs sm:text-base lg:text-lg text-fyiBlack leading-snug line-clamp-3 break-words">
+                {item.title}
+              </h3>
             </div>
-          </div>
+          </article>
         );
       })}
     </div>

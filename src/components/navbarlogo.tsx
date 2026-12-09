@@ -1,19 +1,14 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
 
-export const NavbarLogo: React.FC = () => {
+export default function NavbarLogo() {
   return (
-    <header className=" top-0 left-0 w-full z-50 px-[96px] py-5 flex items-center justify-between">
-      <Link 
-        to="/" 
-        className="group flex items-center gap-1 "
+    <header className="w-full px-5 sm:px-10 lg:px-[96px] pt-6 sm:pt-8 flex items-center justify-start">
+      <Link
+        to="/"
+        className="bg-fyiYellow px-5 py-2 border-2 border-fyiBlack shadow-[2px_2px_0px_#000000] font-space font-black text-fyiRed text-2xl sm:text-3xl tracking-tight hover:opacity-90 transition-opacity"
       >
-        <span className="font-space font-extrabold text-3xl sm:text-4xl pointer-events-auto flex items-center gap-6 bg-fyiYellow  px-6 py-2 text-fyiRed tracking-tight border-2 border-fyiBlack">
-          .fyi
-        </span>
+        .fyi
       </Link>
     </header>
   );
-};
-
-export default NavbarLogo;
+}

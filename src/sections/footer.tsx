@@ -10,7 +10,6 @@ export default function Footer({
   variant = "home",
   className = "",
 }: FooterProps) {
-  // Menentukan background pattern berdasarkan variant
   const bgPatternClass =
     variant === "about" || variant === "green"
       ? "bg-grid-pattern-green"
@@ -18,14 +17,15 @@ export default function Footer({
 
   return (
     <footer
-      className={`relative w-full ${bgPatternClass} pt-40 overflow-visible ${className}`}
+      className={`relative w-full ${bgPatternClass} pt-24 sm:pt-28 md:pt-36 overflow-visible ${className}`}
     >
       <div className="relative w-full border-y-2 border-fyiBlack bg-fyiRed min-h-[480px] flex flex-col justify-between items-center py-16 px-6">
-        <div className="absolute -top-52 md:-top-44 right-2 md:right-[4%] z-10 pointer-events-none select-none">
+        {/* Moki nangkring pas di border atas footer merah */}
+        <div className="absolute -top-20 sm:-top-28 md:-top-36 lg:-top-44 right-3 sm:right-6 md:right-[4%] z-10 pointer-events-none select-none">
           <img
             src={MokiSleep}
             alt="Moki Sleeping"
-            className="w-56 md:w-96 h-auto object-contain drop-shadow-md"
+            className="w-40 sm:w-52 md:w-72 lg:w-96 h-auto object-contain drop-shadow-md transition-all duration-200"
           />
         </div>
 
@@ -42,22 +42,22 @@ export default function Footer({
           FEED YOUR INTELLECT
         </h2>
 
-        <div className="font-space font-bold flex flex-wrap justify-center gap-8 md:gap-12 text-fyiYellow text-base md:text-lg">
-          <a href="/home" className="hover:opacity-80 transition-opacity">
+        <div className="font-space font-bold flex flex-wrap justify-center gap-6 sm:gap-8 md:gap-12 text-fyiYellow text-base md:text-lg">
+          <Link to="/home" className="hover:opacity-80 transition-opacity">
             Home
-          </a>
-          <a href="/discover" className="hover:opacity-80 transition-opacity">
+          </Link>
+          <Link to="/discover" className="hover:opacity-80 transition-opacity">
             Discover
-          </a>
-          <a href="/segmented" className="hover:opacity-80 transition-opacity">
+          </Link>
+          <Link to="/segmented" className="hover:opacity-80 transition-opacity">
             Segmented
-          </a>
-          <a href="/forum" className="hover:opacity-80 transition-opacity">
+          </Link>
+          <Link to="/forum" className="hover:opacity-80 transition-opacity">
             Forum
-          </a>
-          <a href="/about" className="hover:opacity-80 transition-opacity">
+          </Link>
+          <Link to="/about" className="hover:opacity-80 transition-opacity">
             About
-          </a>
+          </Link>
         </div>
 
         <div className="font-space font-medium text-fyiYellow text-sm opacity-90 mt-8">

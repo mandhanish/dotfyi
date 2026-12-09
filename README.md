@@ -48,7 +48,4 @@ export default tseslint.config({
   },
 })
 ```
-<<<<<<< HEAD
-=======
 
->>>>>>> 99e8c466b4835a511a9cb757fa060c255677f7cb

@@ -4,6 +4,12 @@ import NavbarLogo from "../components/navbarlogo";
 import pfp from "../assets/pfp.png";
 import { supabase } from "../lib/supabase";
 
+import Earth from "../assets/earth.png";
+import Health from "../assets/health.png";
+import Science from "../assets/science.png";
+import History from "../assets/history.png";
+import PopCulture from "../assets/popculture.png";
+
 type TabType = "profile" | "edit" | "posted" | "liked" | "saved";
 
 interface BiteSummary {
@@ -23,6 +29,22 @@ interface ForumActivityRow {
   message: string;
   bites: { title: string } | null;
 }
+
+const segmentImages: Record<string, string> = {
+  "Earth & Environment": Earth,
+  "Lifestyle & Health": Health,
+  "Science & Technology": Science,
+  "History & Culture": History,
+  "Pop Culture & Entertainment": PopCulture,
+};
+
+const segmentColors: Record<string, string> = {
+  "Earth & Environment": "bg-[var(--earth)]",
+  "Lifestyle & Health": "bg-[var(--health)]",
+  "Science & Technology": "bg-[var(--science)]",
+  "History & Culture": "bg-[var(--history)]",
+  "Pop Culture & Entertainment": "bg-[var(--pop)]",
+};
 
 export default function ProfilePage() {
   const navigate = useNavigate();
@@ -114,7 +136,9 @@ export default function ProfilePage() {
         activities.push(`Memposting Bite baru: "${b.title}" (${b.segment})`);
       });
       userComments.slice(0, 2).forEach((c) => {
-        activities.push(`Berkomentar di forum "${c.bites?.title || "Diskusi"}": "${c.message}"`);
+        activities.push(
+          `Berkomentar di forum "${c.bites?.title || "Diskusi"}": "${c.message}"`
+        );
       });
       setRecentActivities(activities);
 
@@ -128,7 +152,9 @@ export default function ProfilePage() {
     e.preventDefault();
     if (!userId) return;
 
-    const formattedUsername = username.startsWith("@") ? username : `@${username}`;
+    const formattedUsername = username.startsWith("@")
+      ? username
+      : `@${username}`;
     setSavingProfile(true);
 
     const { error } = await supabase
@@ -163,84 +189,160 @@ export default function ProfilePage() {
 
   const getTabClass = (tab: TabType) =>
     activeTab === tab
-      ? "w-full bg-fyiYellow text-fyiRed font-space font-bold text-lg md:text-[16px] px-3 py-2.5 flex items-center gap-2 border-2 border-fyiBlack shadow-[3px_3px_0px_#000000] cursor-pointer"
-      : "w-full text-fyiYellow hover:text-white font-space font-bold text-lg md:text-[16px] px-4 py-2 flex items-center gap-3 transition-colors cursor-pointer";
+      ? "w-auto lg:w-full bg-fyiYellow text-fyiRed font-space font-bold text-xs sm:text-sm lg:text-[15px] px-2.5 sm:px-3.5 py-2 lg:py-2.5 flex items-center gap-1.5 sm:gap-2.5 border-2 border-fyiBlack shadow-[2px_2px_0px_#000000] lg:shadow-[3px_3px_0px_#000000] cursor-pointer whitespace-nowrap"
+      : "w-auto lg:w-full text-fyiYellow hover:text-white font-space font-bold text-xs sm:text-sm lg:text-[15px] px-2.5 sm:px-3.5 py-2 lg:py-2.5 flex items-center gap-1.5 sm:gap-2.5 border-2 border-transparent transition-colors cursor-pointer whitespace-nowrap";
 
-  const renderBiteList = (items: BiteSummary[], emptyMsg: string) => {
+  const renderBiteCards = (items: BiteSummary[], emptyMsg: string) => {
     if (items.length === 0) {
-      return <p className="font-sans text-fyiBlack/60 text-base">{emptyMsg}</p>;
+      return (
+        <p className="font-sans text-fyiBlack/60 text-sm sm:text-base">
+          {emptyMsg}
+        </p>
+      );
     }
+
     return (
-      <div className="flex flex-col gap-3 max-h-[380px] overflow-y-auto pr-2">
-        {items.map((item) => (
-          <div
-            key={item.id}
-            onClick={() => navigate(`/forum?biteId=${item.id}`)}
-            className="bg-[#FFF8E7] border-2 border-fyiBlack p-4 shadow-[3px_3px_0px_#000000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer flex justify-between items-center"
-          >
-            <div>
-              <span className="text-xs font-space font-bold text-fyiRed uppercase">
-                {item.segment}
-              </span>
-              <h4 className="font-space font-bold text-lg text-fyiBlack">{item.title}</h4>
-              <p className="font-sans text-xs text-fyiBlack/70 line-clamp-1">{item.content}</p>
-            </div>
-            <span className="font-space font-bold text-xs bg-fyiYellow px-3 py-1.5 border-2 border-fyiBlack text-fyiRed shrink-0">
-              Open Forum &gt;
-            </span>
-          </div>
-        ))}
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4 max-h-[460px] overflow-y-auto pr-1 sm:pr-2 pb-2">
+        {items.map((item) => {
+          const bgColorClass =
+            segmentColors[item.segment] || "bg-[var(--earth)]";
+          const imgSrc = segmentImages[item.segment] || Earth;
+
+          return (
+            <article
+              key={item.id}
+              role="button"
+              tabIndex={0}
+              onClick={() => navigate(`/bite/${item.id}`)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  navigate(`/bite/${item.id}`);
+                }
+              }}
+              className={`${bgColorClass} p-1.5 sm:p-2.5 border-2 border-fyiBlack flex flex-col min-w-0 cursor-pointer transition-all duration-150 hover:-translate-y-1 hover:shadow-[4px_4px_0px_#000000] active:translate-y-0 active:shadow-none`}
+            >
+              <div className="bg-white border-2 border-fyiBlack p-2 sm:p-2.5 flex-1 flex flex-col justify-between min-w-0">
+                <div>
+                  <div className="flex items-center justify-between gap-1 mb-1.5">
+                    <span className="font-space font-medium text-[8px] sm:text-[10px] text-fyiBlack/80 truncate">
+                      {item.segment}
+                    </span>
+                    <span className="font-space font-bold text-[8px] sm:text-[10px] text-fyiBlack shrink-0">
+                      #{item.id}
+                    </span>
+                  </div>
+
+                  <div
+                    className={`${bgColorClass} border-2 border-fyiBlack aspect-[4/3] overflow-hidden mb-2`}
+                  >
+                    <img
+                      src={imgSrc}
+                      alt={item.segment}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+
+                  <h4 className="font-space font-bold text-xs sm:text-sm text-fyiBlack leading-snug line-clamp-2 break-words mb-2.5">
+                    {item.title}
+                  </h4>
+                </div>
+
+                <span className="w-full text-center font-space font-bold text-[10px] sm:text-xs bg-fyiYellow py-1 px-2 border-2 border-fyiBlack text-fyiRed shadow-[2px_2px_0px_#000000]">
+                  See Bite &gt;
+                </span>
+              </div>
+            </article>
+          );
+        })}
       </div>
     );
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-grid-pattern-red flex flex-col pb-12">
+    <div className="relative min-h-screen w-full bg-grid-pattern-red flex flex-col pb-12 overflow-x-hidden">
       <NavbarLogo />
 
-      <div className="grid grid-cols-12 gap-6 px-6 md:px-[96px] flex-1">
-        <div className="col-span-3 md:col-span-2 flex flex-col justify-between py-4">
-          <div className="flex flex-col gap-3 items-start">
-            <button type="button" onClick={() => setActiveTab("profile")} className={getTabClass("profile")}>
-              <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+      <div className="w-full max-w-7xl mx-auto flex flex-col lg:grid lg:grid-cols-12 gap-4 lg:gap-7 px-5 sm:px-10 lg:px-[96px] pt-4 lg:pt-6 flex-1">
+        {/* Sidebar Desktop / Tab Bar Mobile */}
+        <div className="lg:col-span-3 xl:col-span-2 flex flex-col justify-between lg:py-2">
+          <div className="flex flex-wrap lg:flex-col gap-2 sm:gap-2.5 items-center lg:items-start">
+            <button
+              type="button"
+              onClick={() => setActiveTab("profile")}
+              className={getTabClass("profile")}
+            >
+              <svg
+                className="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0"
+                viewBox="0 0 24 24"
+              >
                 <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
               </svg>
               <span>Profile</span>
             </button>
 
-            <button type="button" onClick={() => setActiveTab("edit")} className={getTabClass("edit")}>
-              <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <button
+              type="button"
+              onClick={() => setActiveTab("edit")}
+              className={getTabClass("edit")}
+            >
+              <svg
+                className="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0"
+                viewBox="0 0 24 24"
+              >
                 <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" />
               </svg>
               <span>Edit Profile</span>
             </button>
 
-            <button type="button" onClick={() => setActiveTab("posted")} className={getTabClass("posted")}>
-              <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <button
+              type="button"
+              onClick={() => setActiveTab("posted")}
+              className={getTabClass("posted")}
+            >
+              <svg
+                className="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0"
+                viewBox="0 0 24 24"
+              >
                 <path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8h16v10z" />
               </svg>
               <span>Bites Posted</span>
             </button>
 
-            <button type="button" onClick={() => setActiveTab("liked")} className={getTabClass("liked")}>
-              <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <button
+              type="button"
+              onClick={() => setActiveTab("liked")}
+              className={getTabClass("liked")}
+            >
+              <svg
+                className="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0"
+                viewBox="0 0 24 24"
+              >
                 <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
               </svg>
               <span>Liked</span>
             </button>
 
-            <button type="button" onClick={() => setActiveTab("saved")} className={getTabClass("saved")}>
-              <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+            <button
+              type="button"
+              onClick={() => setActiveTab("saved")}
+              className={getTabClass("saved")}
+            >
+              <svg
+                className="w-4 h-4 sm:w-5 sm:h-5 fill-current shrink-0"
+                viewBox="0 0 24 24"
+              >
                 <path d="M17 3H7c-1.1 0-1.99.9-1.99 2L5 21l7-3 7 3V5c0-1.1-.9-2-2-2z" />
               </svg>
               <span>Saved</span>
             </button>
           </div>
 
+          {/* Log Out Desktop */}
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full text-fyiYellow hover:text-white font-space font-bold text-lg md:text-lg px-4 py-2 flex items-center gap-3 transition-colors cursor-pointer mt-8"
+            className="hidden lg:flex w-full text-fyiYellow hover:text-white font-space font-bold text-[15px] px-3.5 py-2.5 items-center gap-2.5 transition-colors cursor-pointer mt-8 whitespace-nowrap"
           >
             <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
               <path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" />
@@ -249,8 +351,9 @@ export default function ProfilePage() {
           </button>
         </div>
 
-        <div className="col-span-9 md:col-span-10 bg-fyiWhite border-2 border-fyiBlack shadow-[4px_4px_0px_#000000] flex flex-col justify-between overflow-hidden">
-          <div className="bg-fyiYellow px-6 py-4 font-space font-extrabold text-fyiRed text-3xl md:text-4xl border-b-2 border-fyiBlack">
+        {/* Kartu Konten Utama (tinggi minimum seragam di semua tab) */}
+        <div className="lg:col-span-9 xl:col-span-10 bg-fyiWhite border-2 border-fyiBlack shadow-[4px_4px_0px_#000000] min-h-[540px] lg:min-h-[560px] flex flex-col justify-between overflow-hidden">
+          <div className="bg-fyiYellow px-4 sm:px-6 py-3 sm:py-4 font-space font-extrabold text-fyiRed text-2xl sm:text-3xl lg:text-4xl border-b-2 border-fyiBlack shrink-0">
             {activeTab === "profile" && "FunFolks Profile"}
             {activeTab === "edit" && "Edit Profile"}
             {activeTab === "posted" && `Bites Posted (${postedBites.length})`}
@@ -259,57 +362,91 @@ export default function ProfilePage() {
           </div>
 
           {loading ? (
-            <div className="p-8 font-space font-bold text-fyiRed">Memuat data profil...</div>
+            <div className="p-6 sm:p-8 font-space font-bold text-fyiRed flex-1">
+              Memuat data profil...
+            </div>
           ) : (
             <>
               {activeTab === "profile" && (
                 <>
-                  <div className="p-6 md:p-8 grid grid-cols-12 gap-6 items-start">
-                    <div className="col-span-4 bg-fyiRed border-2 border-fyiBlack aspect-square overflow-hidden shadow-[3px_3px_0px_#000000]">
-                      <img src={pfp} alt="Profile" className="w-full h-full object-cover" />
-                    </div>
+                  <div className="p-4 sm:p-6 lg:p-8 flex flex-col lg:grid lg:grid-cols-12 gap-5 lg:gap-6 items-start">
+                    {/* Foto + Info User */}
+                    <div className="w-full lg:col-span-9 grid grid-cols-12 gap-4 sm:gap-6 items-start">
+                      <div className="col-span-5 sm:col-span-4 lg:col-span-5 bg-fyiRed border-2 border-fyiBlack aspect-square overflow-hidden shadow-[3px_3px_0px_#000000]">
+                        <img
+                          src={pfp}
+                          alt="Profile"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
 
-                    <div className="col-span-5 text-fyiRed flex flex-col justify-between h-full">
-                      <div>
-                        <h1 className="text-3xl md:text-4xl font-space font-extrabold leading-tight">
+                      <div className="col-span-7 sm:col-span-8 lg:col-span-7 text-fyiRed flex flex-col justify-start min-w-0">
+                        <h1 className="text-xl sm:text-3xl lg:text-4xl font-space font-extrabold leading-tight break-words">
                           {fullName}
                         </h1>
-                        <p className="text-lg font-sans text-fyiRed/80 mb-6">{username}</p>
-                        <p className="text-base md:text-lg font-sans leading-relaxed">{bio}</p>
+                        <p className="text-xs sm:text-base lg:text-lg font-sans text-fyiRed/80 mb-3 sm:mb-5 truncate">
+                          {username}
+                        </p>
+                        <p className="text-xs sm:text-sm lg:text-base font-sans leading-relaxed break-words">
+                          {bio || "Belum ada bio."}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="col-span-3 flex flex-col gap-3">
-                      <div className="bg-fyiRed p-3 border-2 border-fyiBlack shadow-[2px_2px_0px_#000000] flex items-center justify-center text-fyiYellow font-space gap-2">
-                        <span className="text-3xl font-extrabold text-fyiYellow">{stats.bites}</span>
-                        <span className="text-xl font-bold">Bites</span>
+                    {/* Statistik */}
+                    <div className="w-full lg:col-span-3 grid grid-cols-3 lg:flex lg:flex-col gap-2 sm:gap-3">
+                      <div className="bg-fyiRed px-2 py-2.5 sm:p-3 border-2 border-fyiBlack shadow-[2px_2px_0px_#000000] flex items-center justify-center text-fyiYellow font-space gap-1 sm:gap-2">
+                        <span className="text-lg sm:text-2xl lg:text-3xl font-extrabold">
+                          {stats.bites}
+                        </span>
+                        <span className="text-xs sm:text-base lg:text-xl font-bold">
+                          Bites
+                        </span>
                       </div>
-                      <div className="bg-fyiRed p-3 border-2 border-fyiBlack shadow-[2px_2px_0px_#000000] flex items-center justify-center text-fyiYellow font-space gap-2">
-                        <span className="text-3xl font-extrabold text-fyiYellow">{stats.likes}</span>
-                        <span className="text-xl font-bold">Likes</span>
+                      <div className="bg-fyiRed px-2 py-2.5 sm:p-3 border-2 border-fyiBlack shadow-[2px_2px_0px_#000000] flex items-center justify-center text-fyiYellow font-space gap-1 sm:gap-2">
+                        <span className="text-lg sm:text-2xl lg:text-3xl font-extrabold">
+                          {stats.likes}
+                        </span>
+                        <span className="text-xs sm:text-base lg:text-xl font-bold">
+                          Likes
+                        </span>
                       </div>
-                      <div className="bg-fyiRed p-3 border-2 border-fyiBlack shadow-[2px_2px_0px_#000000] flex items-center justify-center text-fyiYellow font-space gap-2">
-                        <span className="text-3xl font-extrabold text-fyiYellow">{stats.forums}</span>
-                        <span className="text-xl font-bold">Forums</span>
+                      <div className="bg-fyiRed px-2 py-2.5 sm:p-3 border-2 border-fyiBlack shadow-[2px_2px_0px_#000000] flex items-center justify-center text-fyiYellow font-space gap-1 sm:gap-2">
+                        <span className="text-lg sm:text-2xl lg:text-3xl font-extrabold">
+                          {stats.forums}
+                        </span>
+                        <span className="text-xs sm:text-base lg:text-xl font-bold">
+                          Forums
+                        </span>
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-fyiYellow p-6 border-t-2 border-fyiBlack flex-1 min-h-[140px]">
+                  {/* Recent Activity */}
+                  <div className="bg-fyiYellow p-4 sm:p-6 border-t-2 border-fyiBlack flex-1 min-h-[140px]">
                     <div className="flex justify-between items-center mb-3">
-                      <h3 className="font-space font-extrabold text-xl text-fyiRed">Recent Activity</h3>
-                      <a href="/discover" className="font-space font-bold text-sm text-fyiRed hover:underline">
+                      <h3 className="font-space font-extrabold text-base sm:text-xl text-fyiRed">
+                        Recent Activity
+                      </h3>
+                      <a
+                        href="/discover"
+                        className="font-space font-bold text-xs sm:text-sm text-fyiRed hover:underline"
+                      >
                         show more &gt;
                       </a>
                     </div>
                     {recentActivities.length === 0 ? (
-                      <p className="font-sans text-sm text-fyiBlack/70">
-                        Belum ada aktivitas terbaru. Mulai posting Bite atau berdiskusi di Forum!
+                      <p className="font-sans text-xs sm:text-sm text-fyiBlack/70">
+                        Belum ada aktivitas terbaru. Mulai posting Bite atau
+                        berdiskusi di Forum!
                       </p>
                     ) : (
                       <ul className="flex flex-col gap-2">
                         {recentActivities.map((act, idx) => (
-                          <li key={idx} className="bg-white border-2 border-fyiBlack px-4 py-2 font-sans text-xs font-medium text-fyiBlack shadow-[2px_2px_0px_#000000]">
+                          <li
+                            key={idx}
+                            className="bg-white border-2 border-fyiBlack px-3 sm:px-4 py-2 font-sans text-xs font-medium text-fyiBlack shadow-[2px_2px_0px_#000000] break-words"
+                          >
                             {act}
                           </li>
                         ))}
@@ -320,63 +457,97 @@ export default function ProfilePage() {
               )}
 
               {activeTab === "edit" && (
-                <form onSubmit={handleSaveProfile} className="p-8 flex flex-col gap-4 max-w-2xl">
+                <form
+                  onSubmit={handleSaveProfile}
+                  className="px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 pb-8 flex flex-col gap-3.5 max-w-2xl flex-1 justify-start"
+                >
                   <div>
-                    <label className="block font-space font-bold text-sm text-fyiBlack mb-1">Display Name</label>
+                    <label className="block font-space font-bold text-xs sm:text-sm text-fyiBlack mb-1">
+                      Display Name
+                    </label>
                     <input
                       type="text"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
-                      className="w-full bg-[#FFEAC1] border-2 border-fyiBlack p-3 font-sans text-sm text-fyiBlack outline-none shadow-[2px_2px_0px_#000000]"
+                      className="w-full bg-[#FFEAC1] border-2 border-fyiBlack p-2.5 sm:p-3 font-sans text-sm text-fyiBlack outline-none shadow-[2px_2px_0px_#000000]"
                     />
                   </div>
                   <div>
-                    <label className="block font-space font-bold text-sm text-fyiBlack mb-1">Username</label>
+                    <label className="block font-space font-bold text-xs sm:text-sm text-fyiBlack mb-1">
+                      Username
+                    </label>
                     <input
                       type="text"
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
-                      className="w-full bg-[#FFEAC1] border-2 border-fyiBlack p-3 font-sans text-sm text-fyiBlack outline-none shadow-[2px_2px_0px_#000000]"
+                      className="w-full bg-[#FFEAC1] border-2 border-fyiBlack p-2.5 sm:p-3 font-sans text-sm text-fyiBlack outline-none shadow-[2px_2px_0px_#000000]"
                     />
                   </div>
                   <div>
-                    <label className="block font-space font-bold text-sm text-fyiBlack mb-1">Bio</label>
+                    <label className="block font-space font-bold text-xs sm:text-sm text-fyiBlack mb-1">
+                      Bio
+                    </label>
                     <textarea
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
                       rows={4}
-                      className="w-full bg-[#FFEAC1] border-2 border-fyiBlack p-3 font-sans text-sm text-fyiBlack outline-none shadow-[2px_2px_0px_#000000] resize-none"
+                      className="w-full bg-[#FFEAC1] border-2 border-fyiBlack p-2.5 sm:p-3 font-sans text-sm text-fyiBlack outline-none shadow-[2px_2px_0px_#000000] resize-none"
                     />
                   </div>
-                  <button
-                    type="submit"
-                    disabled={savingProfile}
-                    className="w-fit bg-fyiYellow border-2 border-fyiBlack px-6 py-3 font-space font-extrabold text-lg text-fyiRed shadow-[3px_3px_0px_#000000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
-                  >
-                    {savingProfile ? "Menyimpan..." : "Save Changes"}
-                  </button>
+                  <div className="pt-1">
+                    <button
+                      type="submit"
+                      disabled={savingProfile}
+                      className="w-fit bg-fyiYellow border-2 border-fyiBlack px-5 sm:px-6 py-2.5 sm:py-3 font-space font-extrabold text-base sm:text-lg text-fyiRed shadow-[3px_3px_0px_#000000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all cursor-pointer"
+                    >
+                      {savingProfile ? "Menyimpan..." : "Save Changes"}
+                    </button>
+                  </div>
                 </form>
               )}
 
               {activeTab === "posted" && (
-                <div className="p-8 flex-1">
-                  {renderBiteList(postedBites, "Kamu belum memposting Bite apa pun.")}
+                <div className="p-4 sm:p-6 lg:p-8 flex-1">
+                  {renderBiteCards(
+                    postedBites,
+                    "Kamu belum memposting Bite apa pun."
+                  )}
                 </div>
               )}
 
               {activeTab === "liked" && (
-                <div className="p-8 flex-1">
-                  {renderBiteList(likedBites, "Belum ada Bite yang kamu sukai.")}
+                <div className="p-4 sm:p-6 lg:p-8 flex-1">
+                  {renderBiteCards(
+                    likedBites,
+                    "Belum ada Bite yang kamu sukai."
+                  )}
                 </div>
               )}
 
               {activeTab === "saved" && (
-                <div className="p-8 flex-1">
-                  {renderBiteList(savedBites, "Belum ada Bite yang kamu simpan.")}
+                <div className="p-4 sm:p-6 lg:p-8 flex-1">
+                  {renderBiteCards(
+                    savedBites,
+                    "Belum ada Bite yang kamu simpan."
+                  )}
                 </div>
               )}
             </>
           )}
+        </div>
+
+        {/* Log Out Mobile (di kiri bawah kartu) */}
+        <div className="flex lg:hidden justify-start mt-1">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="text-fyiYellow hover:text-white font-space font-bold text-sm sm:text-base px-1 py-2 flex items-center gap-2 transition-colors cursor-pointer"
+          >
+            <svg className="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
+              <path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z" />
+            </svg>
+            <span>Log Out</span>
+          </button>
         </div>
       </div>
     </div>

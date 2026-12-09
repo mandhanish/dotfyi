@@ -36,7 +36,8 @@ export default function WritePage() {
   const currentBgColor = segmentBgColors[segment] || "bg-[var(--earth)]";
 
   const handlePostBite = async () => {
-    if (!title.trim() || !desc.trim()) return alert("Judul dan deskripsi harus diisi!");
+    if (!title.trim() || !desc.trim())
+      return alert("Judul dan deskripsi harus diisi!");
 
     const userId = localStorage.getItem("userId");
     const authorUsername = localStorage.getItem("username") || "@anonymous";
@@ -70,8 +71,14 @@ export default function WritePage() {
           <div className="bg-fyiRed w-full border-2 p-6 border-fyiBlack shadow-[6px_6px_0px_#000000]">
             <div className="bg-[#FFF8E7] w-full border-2 border-fyiBlack grid grid-cols-12 gap-8 p-8 items-start">
               <div className="col-span-12 md:col-span-5 flex flex-col gap-4">
-                <div className={`${currentBgColor} border-2 border-fyiBlack overflow-hidden flex items-center justify-center transition-colors duration-300 p-4`}>
-                  <img src={currentImage} alt={segment} className="w-[378px] h-[228px] object-cover" />
+                <div
+                  className={`${currentBgColor} border-2 border-fyiBlack overflow-hidden flex items-center justify-center transition-colors duration-300 p-4`}
+                >
+                  <img
+                    src={currentImage}
+                    alt={segment}
+                    className="w-[378px] h-[228px] object-cover"
+                  />
                 </div>
                 <button
                   onClick={handlePostBite}
@@ -89,12 +96,35 @@ export default function WritePage() {
                     onChange={(e) => setSegment(e.target.value)}
                     className="appearance-none bg-fyiYellow border-2 border-fyiBlack px-4 py-2 pr-10 font-space font-bold text-sm text-fyiBlack outline-none cursor-pointer shadow-[2px_2px_0px_#000000]"
                   >
-                    <option value="Earth & Environment">Earth & Environment</option>
-                    <option value="Science & Technology">Science & Technology</option>
+                    <option value="Earth & Environment">
+                      Earth & Environment
+                    </option>
+                    <option value="Science & Technology">
+                      Science & Technology
+                    </option>
                     <option value="History & Culture">History & Culture</option>
-                    <option value="Lifestyle & Health">Lifestyle & Health</option>
-                    <option value="Pop Culture & Entertainment">Pop Culture & Entertainment</option>
+                    <option value="Lifestyle & Health">
+                      Lifestyle & Health
+                    </option>
+                    <option value="Pop Culture & Entertainment">
+                      Pop Culture & Entertainment
+                    </option>
                   </select>
+
+                  <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-3 text-fyiBlack">
+                    <svg
+                      className="h-4 w-4 stroke-[3]"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke="currentColor"
+                    >
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M19 9l-7 7-7-7"
+                      />
+                    </svg>
+                  </div>
                 </div>
 
                 <input
